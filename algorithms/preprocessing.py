@@ -1,6 +1,7 @@
 import hashlib
 
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import StratifiedKFold
 
 DATA_PATH = "../dataset/50-50undersampled.csv"  # built by DataVisualization.ipynb
@@ -16,12 +17,21 @@ def make_kfold():
     return StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 
 
-def split_fingerprint(X_train, X_test, y_train):
+def _row_hashes(X, y):
+    """One 64-bit hash per row, built from the row's values + its label (not the index,
+    because train.csv/test.csv are saved with index=False and reload as 0, 1, 2, ...)."""
+    rows = pd.concat([X, pd.Series(np.asarray(y), index=X.index, name="profitable")], axis=1)
+    return pd.util.hash_pandas_object(rows, index=False).to_numpy()
+
+
+def split_fingerprint(X_train, X_test, y_train, y_test):
     """Short ID for the test rows + CV folds. If two notebooks print the same
     fingerprint, they tested on the exact same rows and used the exact same folds."""
-    test_id = hashlib.md5(np.asarray(X_test.index, dtype=np.int64).tobytes()).hexdigest()[:10]
-    train_index = np.asarray(X_train.index, dtype=np.int64)
-    fold_rows = np.concatenate([train_index[val] for _, val in make_kfold().split(X_train, y_train)])
+    # test set: sorted so only WHICH rows are in it matters, not their order
+    test_id = hashlib.md5(np.sort(_row_hashes(X_test, y_test)).tobytes()).hexdigest()[:10]
+    # folds: which rows land in each of the 5 validation folds, in fold order
+    train_hashes = _row_hashes(X_train, y_train)
+    fold_rows = np.concatenate([np.sort(train_hashes[val]) for _, val in make_kfold().split(X_train, y_train)])
     fold_id = hashlib.md5(fold_rows.tobytes()).hexdigest()[:10]
     return f"test={test_id} folds={fold_id}"
 
