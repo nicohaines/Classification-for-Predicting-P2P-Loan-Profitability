@@ -1,39 +1,31 @@
-import hashlib
+import os
 
-import numpy as np
-import pandas as pd
-from sklearn.model_selection import StratifiedKFold
+# FEATURE_SET picks which train/test split every notebook loads:
+#   "full"  (default) -> ../dataset/train.csv / test.csv  (all 67 features)
+#   "top19"           -> ../dataset/train_top19.csv / test_top19.csv
+#                        (top 19 XGBoost-importance features from DataVisualization.ipynb)
+# e.g.  FEATURE_SET=top19 jupyter nbconvert --execute ...   (run from algorithms/)
+FEATURE_SET = os.environ.get("FEATURE_SET", "full").strip().lower()
+if FEATURE_SET not in ("full", "top19"):
+    raise ValueError(f"FEATURE_SET must be 'full' or 'top19', got {FEATURE_SET!r}")
 
 DATA_PATH = "../dataset/50-50undersampled.csv"  # built by DataVisualization.ipynb
-TRAIN_DATA_PATH = "../dataset/train.csv"
-TEST_DATA_PATH = "../dataset/test.csv"
+if FEATURE_SET == "top19":
+    TRAIN_DATA_PATH = "../dataset/train_top19.csv"
+    TEST_DATA_PATH = "../dataset/test_top19.csv"
+    IMAGES_DIR = "./Images/top19"   # keeps the 67-feature plots untouched
+    ARTIFACT_DIR = "./top19"        # saved models / exported figures
+else:
+    TRAIN_DATA_PATH = "../dataset/train.csv"
+    TEST_DATA_PATH = "../dataset/test.csv"
+    IMAGES_DIR = "./Images"
+    ARTIFACT_DIR = "."
 TEST_SIZE = 0.20
 RANDOM_STATE = 42
-N_FOLDS = 5
 
-
-def make_kfold():
-    """The 5 CV folds every model uses (same seed -> same folds in every notebook)."""
-    return StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
-
-
-def _row_hashes(X, y):
-    """One 64-bit hash per row, built from the row's values + its label (not the index,
-    because train.csv/test.csv are saved with index=False and reload as 0, 1, 2, ...)."""
-    rows = pd.concat([X, pd.Series(np.asarray(y), index=X.index, name="profitable")], axis=1)
-    return pd.util.hash_pandas_object(rows, index=False).to_numpy()
-
-
-def split_fingerprint(X_train, X_test, y_train, y_test):
-    """Short ID for the test rows + CV folds. If two notebooks print the same
-    fingerprint, they tested on the exact same rows and used the exact same folds."""
-    # test set: sorted so only WHICH rows are in it matters, not their order
-    test_id = hashlib.md5(np.sort(_row_hashes(X_test, y_test)).tobytes()).hexdigest()[:10]
-    # folds: which rows land in each of the 5 validation folds, in fold order
-    train_hashes = _row_hashes(X_train, y_train)
-    fold_rows = np.concatenate([np.sort(train_hashes[val]) for _, val in make_kfold().split(X_train, y_train)])
-    fold_id = hashlib.md5(fold_rows.tobytes()).hexdigest()[:10]
-    return f"test={test_id} folds={fold_id}"
+for _model_dir in ("GaussianNB", "DecisionTree", "RandomForest", "XGBoost", "ANN", "SVM"):
+    os.makedirs(os.path.join(IMAGES_DIR, _model_dir), exist_ok=True)
+os.makedirs(ARTIFACT_DIR, exist_ok=True)
 
 IMPUTE_COLS = [
     "num_tl_120dpd_2m",
@@ -64,7 +56,6 @@ IMPUTE_COLS = [
     "percent_bc_gt_75",
     "bc_open_to_buy",
     "num_bc_sats",
-    "num_sats",
     "acc_open_past_24mths",
     "total_bal_ex_mort",
     "total_bc_limit",
