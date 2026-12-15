@@ -1,0 +1,6 @@
+XGBOOST	62	ok
+ANN	58	ok
+SVM	15	ok
+GaussianNB	44	ok
+DecisionTree	43	ok
+RandomForest	158	ok

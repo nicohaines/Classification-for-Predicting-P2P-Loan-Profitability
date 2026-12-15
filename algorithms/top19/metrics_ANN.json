@@ -1,0 +1,69 @@
+{
+  "feature_set": "top19",
+  "n_features": 19,
+  "features": [
+    "int_rate",
+    "term_months",
+    "fico_range_low",
+    "fico_range_high",
+    "acc_open_past_24mths",
+    "mort_acc",
+    "avg_cur_bal",
+    "tot_cur_bal",
+    "home_ownership_MORTGAGE",
+    "dti",
+    "home_ownership_RENT",
+    "initial_list_status",
+    "loan_amnt",
+    "emp_length",
+    "mths_since_recent_inq",
+    "tot_hi_cred_lim",
+    "verification_status_Source Verified",
+    "num_tl_120dpd_2m",
+    "annual_inc"
+  ],
+  "best_params": {
+    "model__h1": 128,
+    "model__lr": 0.001
+  },
+  "val_best_scores": {
+    "Accuracy": 0.6686317686847288,
+    "Precision": 0.8877723067740972,
+    "Recall": 0.6788850031092576,
+    "F1-score": 0.7694028572075144,
+    "ROC-AUC": 0.7116638690153524,
+    "Average precision": 0.9096706081974486
+  },
+  "test": {
+    "default": {
+      "threshold": 0.5,
+      "Accuracy": 0.645582933809046,
+      "Precision": 0.8932805319128649,
+      "Recall": 0.6413849131006281,
+      "F1": 0.746660007491572,
+      "F0.5": 0.8282255593012564,
+      "ROC AUC": 0.7120587400246392,
+      "Avg Precision": 0.9097704433129985
+    },
+    "prior": {
+      "threshold": 0.1857,
+      "Accuracy": 0.8156167540045342,
+      "Precision": 0.8238486113021812,
+      "Recall": 0.9839528260552066,
+      "F1": 0.8968110684958859,
+      "F0.5": 0.8515610187701448,
+      "ROC AUC": 0.7120587400246392,
+      "Avg Precision": 0.9097704433129985
+    },
+    "f05": {
+      "threshold": 0.3447,
+      "Accuracy": 0.7794663098821868,
+      "Precision": 0.8543388292280464,
+      "Recall": 0.8790483058273697,
+      "F1": 0.8665174504268409,
+      "F0.5": 0.8591689654803241,
+      "ROC AUC": 0.7120587400246392,
+      "Avg Precision": 0.9097704433129985
+    }
+  }
+}
