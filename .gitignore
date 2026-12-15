@@ -4,6 +4,7 @@
 dataset/loan.csv
 dataset/archive.zip
 clean_loans.csv
+dataset/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -17,3 +18,6 @@ env/
 
 # macOS
 .DS_Store
+
+# misc
+/algorithms/Images/
